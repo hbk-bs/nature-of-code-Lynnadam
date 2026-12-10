@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themen entdecken & ranken</title>
+
+<style>
+:root {
+  --mauve: #a88ba2;
+  --mauve-dark: #866982;
+  --mauve-soft: #f5eff4;
+  --ink: #514650;
+  --muted: #8d818b;
+  --line: #dfd2dd;
+  --paper: #fff;
+  --bg: #fcfafc;
+  --shadow: 0 12px 35px rgba(90,62,86,.07);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; }
+
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 54px 64px 120px;
+}
+
+.eyebrow {
+  color: var(--mauve-dark);
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+h1 {
+  margin: 8px 0 0;
+  color: var(--mauve-dark);
+  font-size: clamp(32px, 3.2vw, 46px);
+  letter-spacing: -.05em;
+  font-weight: 680;
+}
+
+.intro {
+  max-width: 700px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 13px 0 28px;
+}
+
+.heading-line {
+  height: 1px;
+  background: var(--line);
+  margin-bottom: 30px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.counter {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.counter strong {
+  color: var(--mauve-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-btn {
+  border: 0;
+  background: transparent;
+  color: var(--mauve-dark);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.text-btn:hover { text-decoration: underline; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+}
+
+.category {
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 25px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.category-head {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(110deg, #fbf7fb, #fff);
+}
+
+.category h2 {
+  margin: 0;
+  color: var(--mauve-dark);
+  font-size: 16px;
+  font-weight: 670;
+  letter-spacing: -.015em;
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 14px 18px 17px;
+}
+
+.topic {
+  width: 100%;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  border-radius: 12px;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s, color .16s;
+}
+
+.topic:hover { background: #faf6fa; }
+
+.circle {
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+  border: 1.6px solid #bba5b8;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  transition: all .16s;
+}
+
+.circle:after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  margin-top: -2px;
+  transition: transform .16s;
+}
+
+.topic-label {
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 560;
+}
+
+.topic[aria-pressed="true"] {
+  background: var(--mauve-soft);
+  color: var(--mauve-dark);
+}
+
+.topic[aria-pressed="true"] .circle {
+  background: var(--mauve);
+  border-color: var(--mauve);
+}
+
+.topic[aria-pressed="true"] .circle:after {
+  transform: rotate(45deg) scale(1);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 3px;
+}
+
+/* Untere Navigationsleiste */
+
+.bottom-bar {
+  position: fixed;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 28px;
+  background: rgba(252,250,252,.91);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(223,210,221,.85);
+}
+
+.bottom-inner {
+  max-width: 1312px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.bottom-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.primary-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 23px;
+  background: var(--mauve-dark);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 680;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(134,105,130,.2);
+  transition: transform .15s, background .15s;
+}
+
+.primary-btn:hover {
+  background: #765a73;
+  transform: translateY(-1px);
+}
+
+.primary-btn:disabled {
+  opacity: .42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Seitenwechsel */
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+
+/* Eigene Themen / Kategorie Alternativ */
+.custom-category {
+  margin-top: 22px; /* gleicher Abstand wie zwischen den Themenkarten */
+}
+
+.custom-topic-form {
+  display: flex;
+  gap: 9px;
+  padding: 0 18px 18px;
+}
+.custom-topic-input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.custom-topic-input:focus {
+  border-color: var(--mauve);
+  box-shadow: 0 0 0 3px rgba(168,139,162,.12);
+}
+.custom-add-btn {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 15px;
+  background: var(--mauve-dark);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.custom-add-btn:hover { background: #765a73; }
+.custom-hint {
+  padding: 0 18px 13px;
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.custom-empty {
+  padding: 5px 8px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.custom-error {
+  min-height: 16px;
+  padding: 0 18px 12px;
+  color: #9b596f;
+  font-size: 11px;
+}
+
+/* Ranking-Seite */
+
+.rank-wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 26px;
+  border: 0;
+  background: transparent;
+  color: var(--mauve-dark);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+.rank-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.rank-top h1 { margin-top: 8px; }
+
+.progress-meta {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.progress-track {
+  height: 5px;
+  border-radius: 99px;
+  background: #eee6ed;
+  overflow: hidden;
+  margin: 0 0 38px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--mauve);
+  border-radius: 99px;
+  transition: width .25s;
+}
+
+.question {
+  font-size: 15px;
+  color: var(--muted);
+  text-align: center;
+  margin: 0 0 20px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.choice {
+  min-height: 220px;
+  border: 1.5px solid var(--line);
+  border-radius: 25px;
+  background: #fff;
+  box-shadow: var(--shadow);
+  padding: 30px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+
+.choice:hover {
+  border-color: var(--mauve);
+  background: #fdfafd;
+  transform: translateY(-3px);
+}
+
+.choice small {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 17px;
+}
+
+.choice strong {
+  font-size: clamp(21px, 2.4vw, 30px);
+  letter-spacing: -.035em;
+  color: var(--mauve-dark);
+  font-weight: 680;
+}
+
+.choice span {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.equal-btn {
+  display: block;
+  margin: 20px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 11px 18px;
+  background: #fff;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.equal-btn:hover {
+  background: var(--mauve-soft);
+  color: var(--mauve-dark);
+}
+
+.method-note {
+  max-width: 630px;
+  margin: 28px auto 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* Ergebnisseite */
+
+.results {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.results h1 { margin-bottom: 10px; }
+
+.result-intro {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 14px;
+  margin: 0 0 28px;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 14px;
+  margin: 0 0 30px;
+}
+
+.podium-card {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+  padding: 22px 18px;
+  min-height: 150px;
+  box-shadow: var(--shadow);
+}
+
+.podium-card.first {
+  background: var(--mauve-soft);
+  border-color: #d6c3d4;
+}
+
+.rank-number {
+  display: block;
+  color: var(--mauve);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.podium-card strong {
+  display: block;
+  color: var(--mauve-dark);
+  font-size: 20px;
+  letter-spacing: -.03em;
+  line-height: 1.25;
+}
+
+.full-ranking {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.full-ranking h2 {
+  font-size: 15px;
+  color: var(--mauve-dark);
+  margin: 0;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rank-list li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 22px;
+  border-bottom: 1px solid #f0eaf0;
+  font-size: 14px;
+}
+
+.rank-list li:last-child { border-bottom: 0; }
+
+.rank-list .num {
+  width: 26px;
+  color: var(--mauve);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.rank-list .rank-name { flex: 1; }
+
+.rank-list .rank-category {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.secondary-btn {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: #fff;
+  color: var(--mauve-dark);
+  font-size: 13px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.secondary-btn:hover { background: var(--mauve-soft); }
+
+
+/* TECHNIKEN-SEITE */
+.techniques-wrap {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.techniques-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.techniques-heading h1 { margin-top: 8px; }
+
+.techniques-list {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.technique-row {
+  display: grid;
+  grid-template-columns: minmax(125px, 1fr) minmax(220px, 1.35fr) minmax(125px, 1fr);
+  align-items: center;
+  gap: 22px;
+  min-height: 65px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.technique-label {
+  color: var(--mauve-dark);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 650;
+}
+
+.technique-label.left { text-align: right; }
+.technique-label.right { text-align: left; }
+
+.technique-control {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.technique-range {
+  --position: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(90deg,
+    #d9c9bd 0%, #d2b8bb 25%, #c6a0b0 50%, #b894aa 75%, #a88ba2 100%);
+  box-shadow: inset 0 0 0 1px rgba(134,105,130,.13);
+}
+
+.technique-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--mauve-dark);
+  box-shadow: 0 1px 6px rgba(81,70,80,.25), 0 0 0 1px #b89fb4;
+  transition: transform .12s;
+}
+
+.technique-range::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: var(--mauve-dark);
+  box-shadow: 0 1px 6px rgba(81,70,80,.25), 0 0 0 1px #b89fb4;
+}
+
+.technique-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+.technique-range:focus-visible { outline: 2px solid var(--mauve-dark); outline-offset: 7px; }
+
+.technique-scale {
+  display: flex;
+  justify-content: space-between;
+  color: #a394a0;
+  font-size: 10px;
+  letter-spacing: .01em;
+}
+
+.technique-value {
+  min-height: 14px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.techniques-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.techniques-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media(max-width:700px) {
+  .technique-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+    padding: 13px 5px;
+  }
+  .technique-label.left { text-align: left; }
+  .technique-label.right { text-align: right; }
+  .technique-control { grid-column: 1 / -1; grid-row: 2; }
+  .technique-label { font-size: 13px; }
+  .techniques-heading { align-items: flex-start; flex-direction: column; }
+  .techniques-bottom { align-items: flex-start; flex-direction: column; }
+}
+
+/* Responsive Darstellung */
+
+@media(max-width:1050px) {
+  .page { padding: 40px 32px 115px; }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+@media(max-width:650px) {
+  .page { padding: 28px 17px 110px; }
+  .grid { grid-template-columns: 1fr; gap: 15px; }
+  .custom-category { margin-top: 15px; }
+  .category-head { min-height: 56px; }
+  .bottom-bar { padding: 11px 15px; }
+  .bottom-note { font-size: 11px; }
+  .rank-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .progress-meta { text-align: left; }
+  .pair { grid-template-columns: 1fr; }
+  .choice { min-height: 145px; padding: 22px; }
+  .podium { grid-template-columns: 1fr; }
+  .podium-card { min-height: unset; }
+  .rank-list li { padding: 12px 15px; }
+  .rank-category { display: none; }
+}
+
+@media(min-width:1500px) {
+  .page { padding-top: 68px; }
+  .grid { gap: 25px; }
+}
+
+
+/* =================================
+   MOBILE OPTIMIERUNG
+   ================================= */
+
+   @media (max-width: 650px) {
+
+/* Allgemeine Seitenabstände */
+.page {
+  padding: 28px 16px 125px;
+}
+
+h1 {
+  font-size: 32px;
+  line-height: 1.15;
+}
+
+.intro {
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+
+/* Themenkarten */
+.grid {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.category {
+  border-radius: 20px;
+}
+
+.category-head {
+  min-height: 58px;
+  padding: 0 19px;
+}
+
+.category h2 {
+  font-size: 15px;
+}
+
+.items {
+  padding: 12px 14px 15px;
+}
+
+.topic {
+  min-height: 48px;
+  gap: 12px;
+  padding: 5px 8px;
+}
+
+.topic-label {
+  font-size: 14px;
+}
+
+.circle {
+  width: 26px;
+  height: 26px;
+  flex-basis: 26px;
+}
+
+/* Eigene Themen */
+.custom-category {
+  margin-top: 16px;
+}
+
+.custom-topic-form {
+  padding: 0 14px 17px;
+  gap: 8px;
+}
+
+.custom-topic-input {
+  width: 0;
+  min-width: 0;
+  font-size: 13px;
+  padding: 12px 10px;
+}
+
+.custom-add-btn {
+  padding: 0 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.custom-hint {
+  padding: 0 14px 14px;
+  font-size: 11px;
+}
+
+/* Auswahlleiste am unteren Bildschirmrand */
+.bottom-bar {
+  padding: 12px 15px;
+}
+
+.bottom-inner {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.bottom-note {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.primary-btn {
+  min-height: 46px;
+  width: 100%;
+  padding: 12px 18px;
+}
+
+/* Ranking */
+.rank-wrap {
+  width: 100%;
+}
+
+.rank-top {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.progress-meta {
+  text-align: left;
+  font-size: 12px;
+}
+
+.progress-track {
+  margin-bottom: 28px;
+}
+
+.question {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.pair {
+  grid-template-columns: 1fr;
+  gap: 13px;
+}
+
+.choice {
+  min-height: 135px;
+  border-radius: 20px;
+  padding: 22px 18px;
+}
+
+.choice strong {
+  font-size: 24px;
+}
+
+.choice small {
+  margin-bottom: 10px;
+}
+
+.choice span {
+  margin-top: 10px;
+}
+
+.equal-btn {
+  margin-top: 15px;
+  width: 100%;
+  min-height: 44px;
+}
+
+.method-note {
+  font-size: 11px;
+  margin-top: 22px;
+}
+
+/* Ergebnisse */
+.results {
+  width: 100%;
+}
+
+.podium {
+  grid-template-columns: 1fr;
+  gap: 11px;
+}
+
+.podium-card {
+  min-height: 105px;
+  padding: 17px 19px;
+  border-radius: 18px;
+}
+
+.podium-card strong {
+  font-size: 19px;
+}
+
+.full-ranking {
+  border-radius: 18px;
+}
+
+.rank-list li {
+  padding: 14px;
+  gap: 10px;
+}
+
+.rank-name {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.rank-category {
+  display: none;
+}
+
+.result-actions {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.result-actions button {
+  width: 100%;
+  min-height: 45px;
+}
+
+/* Gestalterische Techniken */
+.techniques-wrap {
+  width: 100%;
+}
+
+.techniques-heading {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.techniques-list {
+  border-top: 0;
+}
+
+.technique-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 10px;
+  padding: 17px 4px;
+  min-height: unset;
+}
+
+.technique-label {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.technique-label.left {
+  text-align: left;
+}
+
+.technique-label.right {
+  text-align: right;
+}
+
+.technique-control {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.technique-range {
+  height: 8px;
+  touch-action: pan-y;
+}
+
+.technique-range::-webkit-slider-thumb {
+  width: 27px;
+  height: 27px;
+}
+
+.technique-range::-moz-range-thumb {
+  width: 21px;
+  height: 21px;
+}
+
+.technique-scale {
+  font-size: 10px;
+}
+
+.technique-value {
+  font-size: 11px;
+  min-height: 15px;
+}
+
+.techniques-bottom {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.techniques-note {
+  font-size: 11px;
+}
+
+.techniques-bottom button {
+  width: 100%;
+}
+
+/* Zurück-Buttons */
+.back-link {
+  margin-bottom: 20px;
+  padding: 8px 0;
+}
+}
+
+
+/* EXTRA KLEINE HANDY-DISPLAYS */
+
+@media (max-width: 380px) {
+
+.page {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+h1 {
+  font-size: 29px;
+}
+
+.custom-topic-form {
+  gap: 6px;
+}
+
+.custom-add-btn {
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.technique-label {
+  font-size: 12px;
+}
+
+.choice strong {
+  font-size: 21px;
+}
+}
+
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<!-- SEITE 1: THEMENAUSWAHL -->
+
+<section class="screen active" id="selection-screen">
+
+<span class="eyebrow">Ideenfindung · Themenwahl</span>
+
+<h1>Was beschäftigt mich?</h1>
+
+<p class="intro">
+Wähle die Themen aus, die dich ansprechen, neugierig machen oder innerlich etwas auslösen. Folge erst einmal deiner Intuition – du kannst später genauer herausfinden, welche davon dich am meisten interessieren.
+</p>
+
+<div class="heading-line"></div>
+
+<div class="toolbar">
+  <div class="counter">
+    <strong id="selected-count">0</strong> Themen ausgewählt
+  </div>
+  <button class="text-btn" id="reset-selection" type="button">
+    Auswahl zurücksetzen
+  </button>
+</div>
+
+<div class="grid" id="topic-grid"></div>
+
+<!-- EIGENE THEMEN: KATEGORIE ALTERNATIV -->
+<section class="category custom-category" aria-labelledby="custom-category-title">
+  <div class="category-head">
+    <h2 id="custom-category-title">Alternativ · Eigene Themen</h2>
+  </div>
+  <ul class="items" id="custom-topic-list">
+    <li class="custom-empty" id="custom-empty">Hier erscheinen deine selbst hinzugefügten Themen.</li>
+  </ul>
+  <form class="custom-topic-form" id="custom-topic-form">
+    <input class="custom-topic-input" id="custom-topic-input" type="text" maxlength="60" placeholder="Eigenes Thema eingeben …" aria-label="Eigenes Thema" required>
+    <button class="custom-add-btn" type="submit">Hinzufügen +</button>
+  </form>
+  <p class="custom-hint">Deine Themen werden gespeichert und stehen anschließend auch im Ranking zur Auswahl.</p>
+  <div class="custom-error" id="custom-topic-error" aria-live="polite"></div>
+</section>
+
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <span class="bottom-note">
+      Wähle mindestens zwei Themen, um sie miteinander zu vergleichen.
+    </span>
+    <button class="primary-btn" id="start-ranking" type="button" disabled>
+      Auswahl ranken&nbsp; ↗
+    </button>
+  </div>
+</div>
+
+</section>
+
+
+<!-- SEITE 2: RANKING -->
+
+<section class="screen" id="ranking-screen">
+
+<div class="rank-wrap">
+
+<button class="back-link" id="back-to-selection" type="button">
+  ← Zur Themenauswahl
+</button>
+
+<div class="rank-top">
+  <div>
+    <span class="eyebrow">Schritt 2 · Direktvergleich</span>
+    <h1>Was interessiert mich mehr?</h1>
+  </div>
+
+  <div class="progress-meta">
+    <strong id="comparison-number">Vergleich 1</strong>
+    <br>
+    <span id="comparison-total">Dein Ranking entsteht Schritt für Schritt.</span>
+  </div>
+</div>
+
+<div class="progress-track">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+
+<p class="question">
+Wenn du dich entscheiden müsstest: Welches dieser beiden Themen spricht dich stärker an?
+</p>
+
+<div class="pair">
+
+<button class="choice" id="choice-a" type="button">
+  <small>Option A</small>
+  <strong></strong>
+  <span>Das spricht mich mehr an</span>
+</button>
+
+<button class="choice" id="choice-b" type="button">
+  <small>Option B</small>
+  <strong></strong>
+  <span>Das spricht mich mehr an</span>
+</button>
+
+</div>
+
+<button class="equal-btn" id="equal-choice" type="button">
+  Beide sprechen mich gleich an
+</button>
+
+<p class="method-note">
+Du vergleichst immer nur zwei Themen. Aus deinen Entscheidungen entsteht nach und nach eine Reihenfolge. Du musst nicht jedes Thema mit jedem anderen vergleichen.
+</p>
+
+</div>
+</section>
+
+
+<!-- SEITE 3: ERGEBNIS -->
+
+<section class="screen" id="results-screen">
+
+<div class="results">
+
+<button class="back-link" id="back-to-ranking" type="button">
+  ← Zurück zum Ranking
+</button>
+
+<span class="eyebrow">Schritt 3 · Deine Auswertung</span>
+
+<h1>Das spricht mich am meisten an.</h1>
+
+<p class="result-intro" id="result-description"></p>
+
+<div class="podium" id="podium"></div>
+
+<div class="full-ranking">
+  <h2>Deine Rangliste</h2>
+  <ol class="rank-list" id="full-ranking"></ol>
+</div>
+
+<div class="result-actions">
+
+<button class="primary-btn" id="copy-ranking" type="button">
+  Ergebnis kopieren
+</button>
+
+<button class="secondary-btn" id="restart-ranking" type="button">
+  Ranking wiederholen
+</button>
+
+<button class="secondary-btn" id="edit-selection" type="button">
+  Themen ändern
+</button>
+
+<button class="primary-btn" id="go-to-techniques" type="button">
+  Weiter zu den Techniken&nbsp; ↗
+</button>
+
+</div>
+
+</div>
+</section>
+
+
+<!-- SEITE 4: TECHNIKEN -->
+<section class="screen" id="techniques-screen">
+  <div class="techniques-wrap">
+    <button class="back-link" id="back-to-results" type="button">
+      ← Zurück zu deinen Ergebnissen
+    </button>
+
+    <div class="techniques-heading">
+      <div>
+        <span class="eyebrow">Schritt 4 · Deine gestalterische Handschrift</span>
+        <h1>Wie gestalte ich?</h1>
+        <p class="intro">Schiebe den Regler jeweils dorthin, wo du dich eher wiederfindest. Es gibt keine richtigen oder falschen Antworten – entscheide aus dem Bauch heraus.</p>
+      </div>
+    </div>
+
+    <div class="heading-line"></div>
+    <div class="techniques-list" id="techniques-list"></div>
+
+    <div class="techniques-bottom">
+      <span class="techniques-note" id="techniques-saved-note">Deine Einstellungen werden automatisch in diesem Browser gespeichert.</span>
+      <button class="primary-btn" id="finish-techniques" type="button">Einstellungen speichern&nbsp; ✓</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+<script>
+
+/* THEMEN UND KATEGORIEN */
+
+const groups = [
+
+["Menschen & Identität", [
+"Identität","Selbstbild","Körper","Schönheit",
+"Einsamkeit","Nähe & Distanz","Beziehungen",
+"Familie","Freundschaft","Gefühle","Sexualität",
+"Älterwerden"
+]],
+
+["Gesellschaft", [
+"Macht","Klassen","Arbeit","Geld","Konsum",
+"Politik","Herkunft","Spiritualität","Normen",
+"Feminismus","Ungerechtigkeit","Technologie"
+]],
+
+["Natur & Umwelt", [
+"Landschaft","Tiere","Pflanzen","Jahreszeiten",
+"Klimawandel","Vergänglichkeit","Mensch/Natur",
+"Urbanisierung","Kreisläufe","Wetter",
+"Unberührtes","Wasser & Meere"
+]],
+
+["Alltag & Leben", [
+"Zuhause","Routinen","Erinnerungen","Kindheit",
+"Reisen","Orte","Stadtleben","Gefühle im Alltag",
+"Freundschaft","kleine Momente","Gegenstände",
+"Nostalgie"
+]],
+
+["Vergänglichkeit", [
+"Vergangenheit","Zukunft","Arbeit","Erinnerung",
+"Vergessen","Veränderung","Tod","Geburt",
+"Altern","Spuren der Zeit","Wiederholung",
+"Zerfall/Verfall"
+]],
+
+["Abstrakt", [
+"Realität","Wahrnehmung","Wahrheit","Zufall",
+"Ordnung/Chaos","Grenzen","Freiheit","Sinn",
+"Existenz","Realität/Illusion","Menschsein",
+"Sein/Nichtsein"
+]]
+
+];
+
+/* GESTALTERISCHE TECHNIKEN: linker und rechter Pol */
+const techniques = [
+  ["Realistisch", "Abstrakt"],
+  ["Präzise", "Gestisch"],
+  ["Kontrolliert", "Zufällig"],
+  ["Detailliert", "Reduziert"],
+  ["Hart", "Weich"],
+  ["Ruhig", "Expressiv"],
+  ["Fein", "Grob"],
+  ["Dünn", "Dick"],
+  ["Hell", "Dunkel"],
+  ["Transparent", "Opak"],
+  ["Geplant", "Spontan"],
+  ["Kontrastreich", "Kontrastarm"],
+  ["Langsam", "Schnell"],
+  ["Verwischen", "Abgrenzen"],
+  ["Materialbetont", "Linienbetont"],
+  ["Überlagerungen", "Freistellung"],
+  ["Ordnung", "Chaos"],
+  ["Wiederholend", "Einmalig"],
+  ["Feinlinig", "Flächig"],
+  ["Kontinuierlich", "Linienfragment"],
+  ["Intuitiv", "Konzeptionell"],
+  ["Nahaufnahme", "Fernsicht"],
+  ["Schraffur", "Flächenton"],
+  ["Minimal", "Überladen"],
+  ["Geometrisch", "Organisch"]
+];
+
+
+/* SPEICHER UND VARIABLEN */
+
+const selectionKey = "themen-ranking-selection-v1";
+const rankingKey = "themen-ranking-order-v1";
+const customTopicsKey = "themen-ranking-custom-topics-v1";
+const techniquesKey = "gestalterische-techniken-v1";
+const techniqueValues = techniques.map(() => 50);
+
+try {
+  const savedTechniques = JSON.parse(localStorage.getItem(techniquesKey) || "null");
+  if (Array.isArray(savedTechniques) && savedTechniques.length === techniques.length) {
+    savedTechniques.forEach((value, index) => {
+      techniqueValues[index] = Math.max(0, Math.min(100, Number(value) || 0));
+    });
+  }
+} catch(e) {}
+
+const grid = document.getElementById("topic-grid");
+const selected = new Set();
+let customTopics = [];
+try {
+  const savedCustomTopics = JSON.parse(localStorage.getItem(customTopicsKey) || "[]");
+  if (Array.isArray(savedCustomTopics)) customTopics = savedCustomTopics.filter(x => typeof x === "string");
+} catch(e) {}
+
+let ranking = [];
+let pending = [];
+let current = null;
+let comparisonCount = 0;
+let low = 0;
+let high = 0;
+let mid = 0;
+let insertItem = null;
+
+try {
+  JSON.parse(localStorage.getItem(selectionKey) || "[]")
+    .forEach(k => selected.add(k));
+} catch(e) {}
+
+
+/* HILFSFUNKTIONEN */
+
+function makeKey(gi,ti) {
+  return `${gi}:${ti}`;
+}
+
+function allTopics() {
+  const regularTopics = groups.flatMap((g,gi) =>
+    g[1].map((name,ti) => ({
+      key: makeKey(gi,ti),
+      name,
+      category: g[0]
+    }))
+  );
+
+  const personalTopics = customTopics.map((name,index) => ({
+    key: `custom:${index}`,
+    name,
+    category: "Alternativ"
+  }));
+
+  return [...regularTopics, ...personalTopics];
+}
+
+function switchScreen(id) {
+  document.querySelectorAll(".screen")
+    .forEach(s => s.classList.remove("active"));
+
+  document.getElementById(id).classList.add("active");
+
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function saveSelection() {
+  try {
+    localStorage.setItem(
+      selectionKey,
+      JSON.stringify([...selected])
+    );
+  } catch(e) {}
+}
+
+function updateSelection() {
+  document.getElementById("selected-count").textContent =
+    selected.size;
+
+  document.getElementById("start-ranking").disabled =
+    selected.size < 2;
+}
+
+
+/* THEMENKARTEN ERSTELLEN */
+
+groups.forEach((g,gi) => {
+
+  const section = document.createElement("section");
+  section.className = "category";
+
+  const head = document.createElement("div");
+  head.className = "category-head";
+
+  const title = document.createElement("h2");
+  title.textContent = g[0];
+
+  head.appendChild(title);
+  section.appendChild(head);
+
+  const ul = document.createElement("ul");
+  ul.className = "items";
+
+  g[1].forEach((name,ti) => {
+
+    const key = makeKey(gi,ti);
+
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+
+    btn.type = "button";
+    btn.className = "topic";
+
+    btn.setAttribute(
+      "aria-pressed",
+      String(selected.has(key))
+    );
+
+    const circle = document.createElement("span");
+    circle.className = "circle";
+
+    const label = document.createElement("span");
+    label.className = "topic-label";
+    label.textContent = name;
+
+    btn.append(circle,label);
+
+    btn.addEventListener("click",() => {
+
+      if(selected.has(key)) {
+        selected.delete(key);
+      } else {
+        selected.add(key);
+      }
+
+      btn.setAttribute(
+        "aria-pressed",
+        String(selected.has(key))
+      );
+
+      saveSelection();
+      updateSelection();
+    });
+
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+
+  section.appendChild(ul);
+  grid.appendChild(section);
+});
+
+
+/* EIGENE THEMEN IN DER KATEGORIE ALTERNATIV */
+
+const customTopicList = document.getElementById("custom-topic-list");
+const customTopicInput = document.getElementById("custom-topic-input");
+const customTopicError = document.getElementById("custom-topic-error");
+
+function saveCustomTopics() {
+  try {
+    localStorage.setItem(customTopicsKey, JSON.stringify(customTopics));
+  } catch(e) {}
+}
+
+function createTopicButton(name, key, list) {
+  const li = document.createElement("li");
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "topic";
+  btn.setAttribute("aria-pressed", String(selected.has(key)));
+
+  const circle = document.createElement("span");
+  circle.className = "circle";
+
+  const label = document.createElement("span");
+  label.className = "topic-label";
+  label.textContent = name;
+
+  btn.append(circle, label);
+  btn.addEventListener("click", () => {
+    if (selected.has(key)) selected.delete(key);
+    else selected.add(key);
+
+    btn.setAttribute("aria-pressed", String(selected.has(key)));
+    saveSelection();
+    updateSelection();
+  });
+
+  li.appendChild(btn);
+  list.appendChild(li);
+}
+
+function renderCustomTopics() {
+  customTopicList.replaceChildren();
+
+  if (customTopics.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "custom-empty";
+    empty.textContent = "Hier erscheinen deine selbst hinzugefügten Themen.";
+    customTopicList.appendChild(empty);
+    return;
+  }
+
+  customTopics.forEach((name, index) => {
+    createTopicButton(name, `custom:${index}`, customTopicList);
+  });
+}
+
+document.getElementById("custom-topic-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const name = customTopicInput.value.trim().replace(/\s+/g, " ");
+  customTopicError.textContent = "";
+
+  if (!name) {
+    customTopicError.textContent = "Bitte gib zuerst ein Thema ein.";
+    return;
+  }
+
+  const exists = [...allTopics()].some(topic => topic.name.toLocaleLowerCase("de") === name.toLocaleLowerCase("de"));
+  if (exists) {
+    customTopicError.textContent = "Dieses Thema gibt es bereits in deiner Liste.";
+    return;
+  }
+
+  customTopics.push(name);
+  saveCustomTopics();
+  renderCustomTopics();
+
+  // Neu hinzugefügte Themen werden direkt ausgewählt und kommen ins Ranking.
+  selected.add(`custom:${customTopics.length - 1}`);
+  renderCustomTopics();
+  saveSelection();
+  updateSelection();
+
+  customTopicInput.value = "";
+  customTopicInput.focus();
+});
+
+renderCustomTopics();
+
+
+/* AUSWAHL ZURÜCKSETZEN */
+
+document.getElementById("reset-selection")
+.addEventListener("click",() => {
+
+  if(!confirm("Möchtest du alle ausgewählten Themen abwählen?"))
+    return;
+
+  selected.clear();
+
+  document.querySelectorAll(".topic")
+    .forEach(b => b.setAttribute("aria-pressed","false"));
+
+  saveSelection();
+  updateSelection();
+});
+
+
+/* RANKING-VORBEREITUNG */
+
+function shuffle(a) {
+
+  for(let i=a.length-1;i>0;i--) {
+
+    const j = Math.floor(Math.random()*(i+1));
+
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+
+  return a;
+}
+
+
+function startRanking() {
+
+  const chosen = allTopics()
+    .filter(t => selected.has(t.key));
+
+  if(chosen.length < 2) return;
+
+  pending = shuffle(chosen.slice());
+
+  ranking = [];
+  comparisonCount = 0;
+
+  insertNext();
+
+  switchScreen("ranking-screen");
+}
+
+
+/* THEMEN SCHRITTWEISE EINSORTIEREN */
+
+function insertNext() {
+
+  if(pending.length === 0) {
+    showResults();
+    return;
+  }
+
+  insertItem = pending.shift();
+
+  if(ranking.length === 0) {
+    ranking.push(insertItem);
+    insertNext();
+    return;
+  }
+
+  low = 0;
+  high = ranking.length;
+
+  askComparison();
+}
+
+
+function askComparison() {
+
+  if(low >= high) {
+
+    ranking.splice(low,0,insertItem);
+
+    insertNext();
+    return;
+  }
+
+  mid = Math.floor((low+high)/2);
+
+  current = {
+    newItem: insertItem,
+    existing: ranking[mid],
+    low,
+    high,
+    mid
+  };
+
+  const a = document.querySelector("#choice-a strong");
+  const b = document.querySelector("#choice-b strong");
+
+  a.textContent = insertItem.name;
+  b.textContent = ranking[mid].name;
+
+  document.querySelector("#choice-a small").textContent =
+    "Neues Thema";
+
+  document.querySelector("#choice-b small").textContent =
+    "Bisher eingeordnet";
+
+  comparisonCount++;
+
+  document.getElementById("comparison-number").textContent =
+    `Vergleich ${comparisonCount}`;
+
+  document.getElementById("comparison-total").textContent =
+    `${pending.length} Themen noch offen`;
+
+  const total = selected.size;
+
+  const progress = Math.min(
+    96,
+    ((ranking.length-1+low/Math.max(1,high))*100) /
+    Math.max(1,total-1)
+  );
+
+  document.getElementById("progress-fill").style.width =
+    `${Math.max(4,progress)}%`;
+}
+
+
+function choose(which) {
+
+  if(!current) return;
+
+  if(which === "a") {
+    high = mid;
+  }
+
+  else if(which === "b") {
+    low = mid+1;
+  }
+
+  else {
+    // Gleichstand: zufällige Position im Vergleich.
+    if(Math.random()<.5) {
+      high = mid;
+    } else {
+      low = mid+1;
+    }
+  }
+
+  current = null;
+
+  askComparison();
+}
+
+
+/* TECHNIKEN-SEITE AUFBAUEN UND ANTWORTEN SPEICHERN */
+
+function saveTechniques() {
+  try {
+    localStorage.setItem(techniquesKey, JSON.stringify(techniqueValues));
+  } catch(e) {}
+}
+
+function renderTechniques() {
+  const list = document.getElementById("techniques-list");
+  if (!list || list.children.length) return;
+
+  techniques.forEach(([left, right], index) => {
+    const row = document.createElement("div");
+    row.className = "technique-row";
+
+    const leftLabel = document.createElement("div");
+    leftLabel.className = "technique-label left";
+    leftLabel.textContent = left;
+
+    const rightLabel = document.createElement("div");
+    rightLabel.className = "technique-label right";
+    rightLabel.textContent = right;
+
+    const control = document.createElement("div");
+    control.className = "technique-control";
+
+    const range = document.createElement("input");
+    range.className = "technique-range";
+    range.type = "range";
+    range.min = "0";
+    range.max = "100";
+    range.step = "1";
+    range.value = String(techniqueValues[index]);
+    range.setAttribute("aria-label", `${left} bis ${right}`);
+
+    const scale = document.createElement("div");
+    scale.className = "technique-scale";
+    scale.innerHTML = "<span>eher links</span><span>eher rechts</span>";
+
+    const value = document.createElement("div");
+    value.className = "technique-value";
+    value.textContent = "Mitte";
+
+    function updateValue() {
+      const n = Number(range.value);
+      techniqueValues[index] = n;
+      value.textContent = n < 40 ? `Eher ${left.toLowerCase()}` : n > 60 ? `Eher ${right.toLowerCase()}` : "Zwischen beiden Polen";
+      saveTechniques();
+      document.getElementById("techniques-saved-note").textContent = "Gespeichert ✓ Deine Antworten bleiben in diesem Browser erhalten.";
+    }
+
+    range.addEventListener("input", updateValue);
+    range.addEventListener("change", updateValue);
+
+    control.append(range, scale, value);
+    row.append(leftLabel, control, rightLabel);
+    list.appendChild(row);
+    updateValue();
+  });
+}
+
+
+/* BUTTONS DES RANKINGS */
+
+document.getElementById("choice-a")
+.addEventListener("click",() => choose("a"));
+
+document.getElementById("choice-b")
+.addEventListener("click",() => choose("b"));
+
+document.getElementById("equal-choice")
+.addEventListener("click",() => choose("equal"));
+
+document.getElementById("start-ranking")
+.addEventListener("click",startRanking);
+
+document.getElementById("back-to-selection")
+.addEventListener("click",() =>
+  switchScreen("selection-screen")
+);
+
+document.getElementById("back-to-ranking")
+.addEventListener("click",() =>
+  switchScreen("ranking-screen")
+);
+
+document.getElementById("edit-selection")
+.addEventListener("click",() =>
+  switchScreen("selection-screen")
+);
+
+document.getElementById("restart-ranking")
+.addEventListener("click",startRanking);
+
+
+/* NAVIGATION ZUR TECHNIKEN-SEITE */
+
+document.getElementById("go-to-techniques").addEventListener("click", () => {
+  renderTechniques();
+  switchScreen("techniques-screen");
+});
+
+document.getElementById("back-to-results").addEventListener("click", () => {
+  switchScreen("results-screen");
+});
+
+document.getElementById("finish-techniques").addEventListener("click", () => {
+  saveTechniques();
+  document.getElementById("techniques-saved-note").textContent = "Deine gestalterischen Einstellungen wurden gespeichert ✓";
+});
+
+
+/* ERGEBNISSE ANZEIGEN */
+
+function showResults() {
+
+  switchScreen("results-screen");
+
+  document.getElementById("progress-fill").style.width =
+    "100%";
+
+  document.getElementById("result-description").textContent =
+    `Du hast ${ranking.length} Themen miteinander verglichen. Die Reihenfolge zeigt, welche Themen dich in deinen direkten Entscheidungen stärker angesprochen haben. Sie ist eine Momentaufnahme – kein endgültiges Urteil über deine Interessen.`;
+
+  const podium = document.getElementById("podium");
+
+  podium.replaceChildren();
+
+  ranking.slice(0,3).forEach((item,i) => {
+
+    const card = document.createElement("div");
+
+    card.className =
+      "podium-card" + (i===0 ? " first" : "");
+
+    const rank = document.createElement("span");
+    rank.className = "rank-number";
+
+    rank.textContent = [
+      "01 · Favorit",
+      "02 · Platz",
+      "03 · Platz"
+    ][i];
+
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+
+    card.append(rank,name);
+    podium.appendChild(card);
+  });
+
+
+  const list = document.getElementById("full-ranking");
+
+  list.replaceChildren();
+
+  ranking.forEach((item,i) => {
+
+    const li = document.createElement("li");
+
+    const num = document.createElement("span");
+    const name = document.createElement("span");
+    const cat = document.createElement("span");
+
+    num.className = "num";
+    num.textContent = String(i+1).padStart(2,"0");
+
+    name.className = "rank-name";
+    name.textContent = item.name;
+
+    cat.className = "rank-category";
+    cat.textContent = item.category;
+
+    li.append(num,name,cat);
+
+    list.appendChild(li);
+  });
+
+  try {
+    localStorage.setItem(
+      rankingKey,
+      JSON.stringify(ranking)
+    );
+  } catch(e) {}
+}
+
+
+/* RANGLISTE KOPIEREN */
+
+document.getElementById("copy-ranking")
+.addEventListener("click",async() => {
+
+  const text =
+    "Meine Themen-Rangliste\n\n" +
+    ranking.map((x,i) =>
+      `${i+1}. ${x.name} – ${x.category}`
+    ).join("\n");
+
+  const btn = document.getElementById("copy-ranking");
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    btn.textContent = "Kopiert ✓";
+
+    setTimeout(() => {
+      btn.textContent = "Ergebnis kopieren";
+    },1500);
+
+  } catch(e) {
+
+    btn.textContent =
+      "Kopieren im Browser nicht verfügbar";
+  }
+});
+
+
+/* INITIALISIEREN */
+
+updateSelection();
+
+</script>
+
+</body>
+</html>
